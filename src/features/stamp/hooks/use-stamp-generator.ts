@@ -40,20 +40,19 @@ export function useStampGenerator() {
     setValidationIssues([]);
   }, []);
 
-  const loadSvg = useCallback(async (file: File) => {
+  const loadSvgString = useCallback((text: string, fileName: string) => {
     setGenerationState("parsing");
     setValidationIssues([]);
-    setSvgFileName(file.name);
+    setSvgFileName(fileName);
 
     try {
-      const text = await file.text();
       const svgElement = parseSvg(text);
 
       if (!svgElement) {
         setValidationIssues([
           {
             code: "empty_svg",
-            message: "Invalid or empty SVG file.",
+            message: "Invalid or empty SVG content.",
             severity: "error",
           },
         ]);
@@ -67,13 +66,29 @@ export function useStampGenerator() {
       setValidationIssues([
         {
           code: "unsupported_elements",
-          message: "Failed to parse SVG file.",
+          message: "Failed to parse SVG content.",
           severity: "error",
         },
       ]);
       setGenerationState("error");
     }
   }, []);
+
+  const loadSvg = useCallback(async (file: File) => {
+    try {
+      const text = await file.text();
+      loadSvgString(text, file.name);
+    } catch (e) {
+      setValidationIssues([
+        {
+          code: "unsupported_elements",
+          message: "Failed to read file.",
+          severity: "error",
+        },
+      ]);
+      setGenerationState("error");
+    }
+  }, [loadSvgString]);
 
   const generateStamp = useCallback(
     async (config: StampConfiguration) => {
@@ -151,6 +166,7 @@ export function useStampGenerator() {
     result,
     validationIssues,
     loadSvg,
+    loadSvgString,
     generateStamp,
     reset,
   };

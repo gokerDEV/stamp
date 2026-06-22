@@ -12,11 +12,15 @@ import {
 import { Progress } from "@/components/ui/progress";
 import { STAMP_DIMENSIONS } from "../constants/stamp-constants";
 import { useStampGenerator } from "../hooks/use-stamp-generator";
+import { useImageTracer } from "../hooks/use-image-tracer";
 import { downloadStaticStl, downloadStlBuffer } from "../utils/download-stl";
 import { StampPreviewCanvas } from "./preview/stamp-preview-canvas";
 import { SvgUploadPanel } from "./svg-upload-panel";
 
 export function StampEditor() {
+  const generator = useStampGenerator();
+  const tracer = useImageTracer();
+
   const {
     svgContent,
     svgFileName,
@@ -24,9 +28,10 @@ export function StampEditor() {
     result,
     validationIssues,
     loadSvg,
+    loadSvgString,
     generateStamp,
     reset,
-  } = useStampGenerator();
+  } = generator;
 
   const handleGenerate = () => {
     generateStamp(STAMP_DIMENSIONS);
@@ -34,15 +39,28 @@ export function StampEditor() {
 
   const handleReset = () => {
     reset();
+    tracer.setFile(null);
   };
 
   const handleFileSelect = (file: File) => {
     if (!file.name) {
-      reset(); // Our hacky reset from SvgUploadPanel
+      handleReset(); // Our hacky reset from SvgUploadPanel
       return;
     }
-    loadSvg(file);
+    
+    if (file.type.startsWith("image/")) {
+      tracer.setFile(file);
+    } else {
+      tracer.setFile(null);
+      loadSvg(file);
+    }
   };
+
+  React.useEffect(() => {
+    if (tracer.svgString && tracer.file) {
+      loadSvgString(tracer.svgString, tracer.file.name + ".svg");
+    }
+  }, [tracer.svgString, tracer.file, loadSvgString]);
 
   const isGenerating =
     generationState === "generating" || generationState === "parsing";
@@ -58,6 +76,7 @@ export function StampEditor() {
           svgFileName={svgFileName}
           validationIssues={validationIssues}
           generationState={generationState}
+          tracer={tracer}
         />
 
         <Card>

@@ -19,28 +19,42 @@ export function extractPolygonsFromSvg(
   const loader = new SVGLoader();
   const svgData = loader.parse(svgString);
   const polygons: (readonly (readonly [number, number])[])[][] = [];
+  
+  // Collect all subpaths into a single massive shape.
+  // This bypasses Three.js's flaky CW/CCW hole classification
+  // and allows Manifold 3D's robust clipper logic to handle it natively using fill rules.
+  const allContours: (readonly (readonly [number, number])[])[] = [];
 
   for (const path of svgData.paths) {
-    const shapes = path.toShapes(true);
-    for (const shape of shapes) {
-      // Get outer contour
-      const points = shape.getPoints();
-      const outerContour = points.map((p) => [p.x, p.y] as const);
-
-      const shapeContours: (readonly (readonly [number, number])[])[] = [
-        outerContour,
-      ];
-
-      // Get holes
-      if (shape.holes && shape.holes.length > 0) {
-        for (const hole of shape.holes) {
-          const holePoints = hole.getPoints();
-          shapeContours.push(holePoints.map((p) => [p.x, p.y] as const));
+    if (path.subPaths && path.subPaths.length > 0) {
+      for (const subPath of path.subPaths) {
+        const points = subPath.getPoints();
+        if (points.length > 2) {
+          allContours.push(points.map((p) => [p.x, p.y] as const));
         }
       }
-
-      polygons.push(shapeContours);
+    } else {
+      // Fallback for paths without explicit subPaths but still renderable
+      const shapes = path.toShapes(true);
+      for (const shape of shapes) {
+        const points = shape.getPoints();
+        if (points.length > 2) {
+          allContours.push(points.map((p) => [p.x, p.y] as const));
+        }
+        if (shape.holes) {
+          for (const hole of shape.holes) {
+            const holePoints = hole.getPoints();
+            if (holePoints.length > 2) {
+              allContours.push(holePoints.map((p) => [p.x, p.y] as const));
+            }
+          }
+        }
+      }
     }
+  }
+
+  if (allContours.length > 0) {
+    polygons.push(allContours);
   }
 
   return polygons;

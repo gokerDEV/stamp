@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertCircle, CheckCircle2 } from "lucide-react";
+import { AlertCircle, CheckCircle2, Settings2 } from "lucide-react";
 import React from "react";
 import { FileDropzone } from "@/components/common/file-dropzone";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -11,13 +11,18 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { Slider } from "@/components/ui/slider";
+import { Switch } from "@/components/ui/switch";
+import { Label } from "@/components/ui/label";
 import type { GeometryValidationIssue } from "../models/stamp-validation";
+import type { useImageTracer } from "../hooks/use-image-tracer";
 
 interface SvgUploadPanelProps {
   onFileSelect: (file: File) => void;
   svgFileName: string | null;
   validationIssues: readonly GeometryValidationIssue[];
   generationState: "idle" | "parsing" | "generating" | "success" | "error";
+  tracer: ReturnType<typeof useImageTracer>;
 }
 
 export function SvgUploadPanel({
@@ -25,6 +30,7 @@ export function SvgUploadPanel({
   svgFileName,
   validationIssues,
   generationState,
+  tracer,
 }: SvgUploadPanelProps) {
   const hasErrors = validationIssues.some((i) => i.severity === "error");
 
@@ -33,8 +39,8 @@ export function SvgUploadPanel({
       <CardHeader>
         <CardTitle>1. Upload Design</CardTitle>
         <CardDescription>
-          Upload a monochrome SVG file with filled shapes. Strokes and text must
-          be converted to outlines.
+          Upload an image (PNG/JPG) or SVG. Images will be automatically traced
+          into 3D-ready vector shapes.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
@@ -54,6 +60,55 @@ export function SvgUploadPanel({
             >
               Change file
             </button>
+          </div>
+        )}
+
+        {tracer.file && (
+          <div className="mt-4 p-4 border rounded-lg bg-slate-50 dark:bg-slate-900 space-y-4">
+            <div className="flex items-center gap-2 text-sm font-medium text-slate-700 dark:text-slate-300">
+              <Settings2 className="w-4 h-4" />
+              Image Trace Settings
+            </div>
+            
+            <div className="space-y-3">
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between">
+                  <Label className="text-xs text-slate-500">Threshold</Label>
+                  <span className="text-xs text-slate-500">{tracer.threshold === -1 ? "Auto" : tracer.threshold}</span>
+                </div>
+                <Slider
+                  value={[tracer.threshold]}
+                  min={-1}
+                  max={255}
+                  step={1}
+                  onValueChange={([val]) => tracer.setThreshold(val)}
+                  disabled={tracer.isProcessing}
+                />
+              </div>
+
+              <div className="flex items-center justify-between">
+                <Label htmlFor="invert-trace" className="text-xs text-slate-500">Invert Colors</Label>
+                <Switch
+                  id="invert-trace"
+                  checked={tracer.invert}
+                  onCheckedChange={tracer.setInvert}
+                  disabled={tracer.isProcessing}
+                />
+              </div>
+            </div>
+
+            {tracer.isProcessing && (
+              <div className="text-xs text-slate-500 animate-pulse">Tracing image...</div>
+            )}
+            
+            {!tracer.isProcessing && tracer.svgString && (
+              <div className="mt-4 border rounded overflow-hidden bg-white dark:bg-slate-950 p-2 max-h-[150px] flex items-center justify-center">
+                <div 
+                  className="w-full h-full [&>svg]:w-full [&>svg]:h-full [&>svg]:max-h-[130px] [&>svg]:object-contain" 
+                  dangerouslySetInnerHTML={{ __html: tracer.svgString }} 
+                />
+              </div>
+            )}
           </div>
         )}
 

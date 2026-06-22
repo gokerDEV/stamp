@@ -14,7 +14,7 @@ interface FileDropzoneProps {
 
 export function FileDropzone({
   onFileSelect,
-  accept = ".svg",
+  accept = ".svg,.png,.jpg,.jpeg",
   maxSizeMB = 5,
   className,
 }: FileDropzoneProps) {
@@ -39,9 +39,19 @@ export function FileDropzone({
     setError(null);
 
     // Check extension
-    if (accept && !file.name.toLowerCase().endsWith(accept.replace("*", ""))) {
-      setError(`Only ${accept} files are allowed`);
-      return;
+    if (accept) {
+      const allowedExtensions = accept.split(",").map((ext) => ext.trim().toLowerCase());
+      const fileExtension = file.name.substring(file.name.lastIndexOf(".")).toLowerCase();
+      
+      // If accept contains extensions like ".svg", ".png"
+      const isValid = allowedExtensions.some(
+        (ext) => fileExtension === ext || file.name.toLowerCase().endsWith(ext)
+      );
+
+      if (!isValid) {
+        setError(`Only ${accept} files are allowed`);
+        return;
+      }
     }
 
     // Check size
@@ -100,7 +110,7 @@ export function FileDropzone({
             drop
           </p>
           <p className="text-xs text-slate-500 dark:text-slate-400">
-            Monochrome SVG only (MAX. {maxSizeMB}MB)
+            SVG, PNG, or JPG (MAX. {maxSizeMB}MB)
           </p>
           {error && (
             <p className="text-sm font-medium text-destructive mt-2">{error}</p>

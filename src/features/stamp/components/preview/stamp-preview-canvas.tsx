@@ -31,13 +31,7 @@ export function StampPreviewCanvas({
         />
         <Environment preset="city" />
 
-        <Grid
-          infiniteGrid
-          fadeDistance={200}
-          sectionColor="#cbd5e1"
-          cellColor="#e2e8f0"
-          position={[0, -0.01, 0]}
-        />
+
 
         <OrbitControls
           makeDefault
