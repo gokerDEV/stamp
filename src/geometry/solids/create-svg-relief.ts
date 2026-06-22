@@ -65,7 +65,10 @@ export function createSvgRelief(
   // Apply scale
   result = result.scale([scale, scale, 1]);
 
-  // Recalculate bounding box after scaling to center it properly
+  // Mirror the stamp relief horizontally so it stamps correctly!
+  result = result.mirror([1, 0, 0]);
+
+  // Recalculate bounding box after scaling and mirroring to center it properly
   const newBox = result.boundingBox();
   const centerX = (newBox.min[0] + newBox.max[0]) / 2;
   const centerY = (newBox.min[1] + newBox.max[1]) / 2;
