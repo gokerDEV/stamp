@@ -28,6 +28,10 @@ interface SvgUploadPanelProps {
   historyManager: ReturnType<typeof useUploadHistory>;
 }
 
+const EXAMPLES = [
+  { id: "example-1", name: "example.png", url: "/example.png" },
+];
+
 export function SvgUploadPanel({
   onFileSelect,
   svgFileName,
@@ -37,6 +41,19 @@ export function SvgUploadPanel({
   historyManager,
 }: SvgUploadPanelProps) {
   const hasErrors = validationIssues.some((i) => i.severity === "error");
+
+  const handleLoadExample = async (example: typeof EXAMPLES[0]) => {
+    try {
+      const res = await fetch(example.url);
+      if (res.ok) {
+        const blob = await res.blob();
+        const file = new File([blob], example.name, { type: "image/png" });
+        onFileSelect(file);
+      }
+    } catch (e) {
+      console.error("Failed to load example", e);
+    }
+  };
 
   return (
     <Card className="w-full">
@@ -52,6 +69,25 @@ export function SvgUploadPanel({
           <div className="space-y-4">
             <FileDropzone onFileSelect={onFileSelect} />
             
+            {EXAMPLES.length > 0 && (
+              <div className="space-y-2">
+                <div className="text-xs font-medium text-slate-500 uppercase tracking-wider">Examples</div>
+                <div className="flex gap-2 overflow-x-auto pb-2 snap-x">
+                  {EXAMPLES.map((item) => (
+                    <button
+                      key={item.id}
+                      onClick={() => handleLoadExample(item)}
+                      className="flex-shrink-0 relative w-16 h-16 rounded-md border border-slate-200 dark:border-slate-800 overflow-hidden hover:border-orange-500 transition-colors snap-start"
+                      title={item.name}
+                    >
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={item.url} alt={item.name} className="w-full h-full object-cover" />
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
             {historyManager.history.length > 0 && (
               <div className="space-y-2">
                 <div className="text-xs font-medium text-slate-500 uppercase tracking-wider">Recent Uploads</div>

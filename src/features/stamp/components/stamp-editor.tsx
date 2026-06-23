@@ -22,6 +22,7 @@ import { useUploadHistory } from "../hooks/use-upload-history";
 
 export function StampEditor() {
   const [mode, setMode] = React.useState<"stamp" | "mold">("stamp");
+  const [size, setSize] = React.useState<number>(50);
   const generator = useStampGenerator();
   const tracer = useImageTracer();
   const historyManager = useUploadHistory();
@@ -41,6 +42,8 @@ export function StampEditor() {
   const handleGenerate = () => {
     generateStamp({ 
       ...STAMP_DIMENSIONS, 
+      width: size,
+      height: size,
       type: mode
     });
   };
@@ -67,19 +70,6 @@ export function StampEditor() {
     }
   };
 
-  // Auto-select example.png on mount if no file is selected and history is empty
-  React.useEffect(() => {
-    if (!tracer.file && !svgFileName && historyManager.history.length === 0) {
-      fetch("/example.png").then(async (res) => {
-        if (res.ok) {
-          const blob = await res.blob();
-          const file = new File([blob], "example.png", { type: "image/png" });
-          handleFileSelect(file);
-        }
-      });
-    }
-  }, [tracer.file, svgFileName, historyManager.history.length]);
-
   // Auto-invert when switching to mold mode
   React.useEffect(() => {
     if (mode === "mold") {
@@ -99,7 +89,7 @@ export function StampEditor() {
     generationState === "generating" || generationState === "parsing";
   const hasErrors = validationIssues.some((i) => i.severity === "error");
   const canGenerate =
-    svgContent && !hasErrors && !isGenerating && generationState !== "success";
+    svgContent && !hasErrors && !isGenerating;
 
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 gap-6 w-full max-w-6xl mx-auto p-4 md:p-6">
@@ -131,17 +121,36 @@ export function StampEditor() {
             )}
 
             <div className="flex flex-col space-y-4">
-              <Tabs
-                defaultValue="stamp"
-                value={mode}
-                onValueChange={(v) => setMode(v as "stamp" | "mold")}
-                className="w-full"
-              >
-                <TabsList className="grid w-full grid-cols-2">
-                  <TabsTrigger value="stamp">Stamp Mode</TabsTrigger>
-                  <TabsTrigger value="mold">Mold Mode</TabsTrigger>
-                </TabsList>
-              </Tabs>
+              <div className="space-y-2">
+                <label className="text-xs font-medium text-slate-500 uppercase tracking-wider">Size</label>
+                <Tabs
+                  defaultValue="50"
+                  value={size.toString()}
+                  onValueChange={(v) => setSize(parseInt(v, 10))}
+                  className="w-full"
+                >
+                  <TabsList className="grid w-full grid-cols-3">
+                    <TabsTrigger value="30">3 cm</TabsTrigger>
+                    <TabsTrigger value="50">5 cm</TabsTrigger>
+                    <TabsTrigger value="80">8 cm</TabsTrigger>
+                  </TabsList>
+                </Tabs>
+              </div>
+
+              <div className="space-y-2">
+                <label className="text-xs font-medium text-slate-500 uppercase tracking-wider">Mode</label>
+                <Tabs
+                  defaultValue="stamp"
+                  value={mode}
+                  onValueChange={(v) => setMode(v as "stamp" | "mold")}
+                  className="w-full"
+                >
+                  <TabsList className="grid w-full grid-cols-2">
+                    <TabsTrigger value="stamp">Stamp Mode</TabsTrigger>
+                    <TabsTrigger value="mold">Mold Mode</TabsTrigger>
+                  </TabsList>
+                </Tabs>
+              </div>
 
               <Button
                 onClick={handleGenerate}
@@ -149,7 +158,7 @@ export function StampEditor() {
                 className="w-full"
               >
                 {generationState === "success"
-                  ? "Generated successfully!"
+                  ? (mode === "stamp" ? "Re-generate Stamp Face" : "Re-generate Casting Mold")
                   : mode === "stamp" ? "Generate Stamp Face" : "Generate Casting Mold"}
               </Button>
 
