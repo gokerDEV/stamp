@@ -65,8 +65,8 @@ export function createSvgRelief(
   // Apply scale
   result = result.scale([scale, scale, 1]);
 
-  // Mirror the stamp relief horizontally so it stamps correctly!
-  result = result.mirror([1, 0, 0]);
+  // Rotate 180 degrees to flip the SVG Y-axis inversion and create a horizontally mirrored stamp
+  result = result.rotate([0, 0, 180]);
 
   // Recalculate bounding box after scaling and mirroring to center it properly
   const newBox = result.boundingBox();
