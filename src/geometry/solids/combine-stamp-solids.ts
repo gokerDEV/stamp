@@ -1,4 +1,4 @@
-// src/geometry/solids/combine-stamp-solids.ts
+import type { StampConfiguration } from "@/features/stamp/models/stamp-configuration";
 import type { ManifoldModule, ManifoldT } from "../adapters/manifold-adapter";
 
 export function combineStampSolids(
@@ -6,8 +6,8 @@ export function combineStampSolids(
   base: ManifoldT,
   relief: ManifoldT | null,
   connectorCut: ManifoldT | null,
+  config: StampConfiguration,
 ): ManifoldT {
-  // Union base and relief if relief exists
   let result = base;
   if (relief && !relief.isEmpty()) {
     result = m.Manifold.union(base, relief);

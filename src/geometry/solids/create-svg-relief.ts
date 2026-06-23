@@ -65,8 +65,13 @@ export function createSvgRelief(
   // Apply scale
   result = result.scale([scale, scale, 1]);
 
-  // Rotate 180 degrees to flip the SVG Y-axis inversion and create a horizontally mirrored stamp
-  result = result.rotate([0, 0, 180]);
+  if (config.type === "mold") {
+    // Mold mode: Just vertically mirror to fix SVG Y-axis inversion, no horizontal mirror (reads forward)
+    result = result.mirror([0, 1, 0]);
+  } else {
+    // Stamp mode: Rotate 180 degrees to flip the SVG Y-axis inversion and create a horizontally mirrored stamp
+    result = result.rotate([0, 0, 180]);
+  }
 
   // Recalculate bounding box after scaling and mirroring to center it properly
   const newBox = result.boundingBox();

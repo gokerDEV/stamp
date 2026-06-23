@@ -25,9 +25,12 @@ self.onmessage = async (e: MessageEvent<GeometryWorkerRequest>) => {
         request.polygons,
         request.configuration,
       );
-      const connector = createHandleConnector(m, request.configuration);
+      const connector =
+        request.configuration.type === "stamp"
+          ? createHandleConnector(m, request.configuration)
+          : null;
 
-      const finalSolid = combineStampSolids(m, base, relief, connector);
+      const finalSolid = combineStampSolids(m, base, relief, connector, request.configuration);
 
       const validationIssues = validateManifold(m, finalSolid);
       const errors = validationIssues.filter((i) => i.severity === "error");

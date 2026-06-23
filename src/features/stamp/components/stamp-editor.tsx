@@ -10,6 +10,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { STAMP_DIMENSIONS } from "../constants/stamp-constants";
 import { useStampGenerator } from "../hooks/use-stamp-generator";
 import { useImageTracer } from "../hooks/use-image-tracer";
@@ -17,9 +18,13 @@ import { downloadStaticStl, downloadStlBuffer } from "../utils/download-stl";
 import { StampPreviewCanvas } from "./preview/stamp-preview-canvas";
 import { SvgUploadPanel } from "./svg-upload-panel";
 
+import { useUploadHistory } from "../hooks/use-upload-history";
+
 export function StampEditor() {
+  const [mode, setMode] = React.useState<"stamp" | "mold">("stamp");
   const generator = useStampGenerator();
   const tracer = useImageTracer();
+  const historyManager = useUploadHistory();
 
   const {
     svgContent,
@@ -34,7 +39,10 @@ export function StampEditor() {
   } = generator;
 
   const handleGenerate = () => {
-    generateStamp(STAMP_DIMENSIONS);
+    generateStamp({ 
+      ...STAMP_DIMENSIONS, 
+      type: mode
+    });
   };
 
   const handleReset = () => {
@@ -48,6 +56,9 @@ export function StampEditor() {
       return;
     }
     
+    // Add to history
+    historyManager.addToHistory(file);
+
     if (file.type.startsWith("image/")) {
       tracer.setFile(file);
     } else {
@@ -55,6 +66,28 @@ export function StampEditor() {
       loadSvg(file);
     }
   };
+
+  // Auto-select example.png on mount if no file is selected and history is empty
+  React.useEffect(() => {
+    if (!tracer.file && !svgFileName && historyManager.history.length === 0) {
+      fetch("/example.png").then(async (res) => {
+        if (res.ok) {
+          const blob = await res.blob();
+          const file = new File([blob], "example.png", { type: "image/png" });
+          handleFileSelect(file);
+        }
+      });
+    }
+  }, [tracer.file, svgFileName, historyManager.history.length]);
+
+  // Auto-invert when switching to mold mode
+  React.useEffect(() => {
+    if (mode === "mold") {
+      tracer.setInvert(true);
+    } else {
+      tracer.setInvert(false);
+    }
+  }, [mode, tracer.setInvert]);
 
   React.useEffect(() => {
     if (tracer.svgString && tracer.file) {
@@ -77,6 +110,7 @@ export function StampEditor() {
           validationIssues={validationIssues}
           generationState={generationState}
           tracer={tracer}
+          historyManager={historyManager}
         />
 
         <Card>
@@ -96,7 +130,19 @@ export function StampEditor() {
               </div>
             )}
 
-            <div className="flex flex-col space-y-3">
+            <div className="flex flex-col space-y-4">
+              <Tabs
+                defaultValue="stamp"
+                value={mode}
+                onValueChange={(v) => setMode(v as "stamp" | "mold")}
+                className="w-full"
+              >
+                <TabsList className="grid w-full grid-cols-2">
+                  <TabsTrigger value="stamp">Stamp Mode</TabsTrigger>
+                  <TabsTrigger value="mold">Mold Mode</TabsTrigger>
+                </TabsList>
+              </Tabs>
+
               <Button
                 onClick={handleGenerate}
                 disabled={!canGenerate}
@@ -104,7 +150,7 @@ export function StampEditor() {
               >
                 {generationState === "success"
                   ? "Generated successfully!"
-                  : "Generate Stamp Face"}
+                  : mode === "stamp" ? "Generate Stamp Face" : "Generate Casting Mold"}
               </Button>
 
               {generationState === "success" && (
@@ -116,22 +162,24 @@ export function StampEditor() {
                       if (result?.success && result.stl) {
                         const name = svgFileName
                           ? svgFileName.replace(/\.svg$/i, "")
-                          : "stamp";
-                        downloadStlBuffer(result.stl, `${name}-face.stl`);
+                          : mode;
+                        downloadStlBuffer(result.stl, `${name}-${mode}.stl`);
                       }
                     }}
                   >
-                    Download Stamp Face
+                    Download {mode === "stamp" ? "Stamp Face" : "Mold"}
                   </Button>
-                  <Button
-                    variant="outline"
-                    className="flex-1"
-                    onClick={() =>
-                      downloadStaticStl("/stamp-handle.stl", "stamp-handle.stl")
-                    }
-                  >
-                    Download Handle
-                  </Button>
+                  {mode === "stamp" && (
+                    <Button
+                      variant="outline"
+                      className="flex-1"
+                      onClick={() =>
+                        downloadStaticStl("/stamp-handle.stl", "stamp-handle.stl")
+                      }
+                    >
+                      Download Handle
+                    </Button>
+                  )}
                 </div>
               )}
 

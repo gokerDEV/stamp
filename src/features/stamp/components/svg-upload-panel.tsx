@@ -17,12 +17,15 @@ import { Label } from "@/components/ui/label";
 import type { GeometryValidationIssue } from "../models/stamp-validation";
 import type { useImageTracer } from "../hooks/use-image-tracer";
 
+import type { useUploadHistory } from "../hooks/use-upload-history";
+
 interface SvgUploadPanelProps {
   onFileSelect: (file: File) => void;
   svgFileName: string | null;
   validationIssues: readonly GeometryValidationIssue[];
   generationState: "idle" | "parsing" | "generating" | "success" | "error";
   tracer: ReturnType<typeof useImageTracer>;
+  historyManager: ReturnType<typeof useUploadHistory>;
 }
 
 export function SvgUploadPanel({
@@ -31,6 +34,7 @@ export function SvgUploadPanel({
   validationIssues,
   generationState,
   tracer,
+  historyManager,
 }: SvgUploadPanelProps) {
   const hasErrors = validationIssues.some((i) => i.severity === "error");
 
@@ -45,7 +49,30 @@ export function SvgUploadPanel({
       </CardHeader>
       <CardContent className="space-y-4">
         {!svgFileName || hasErrors ? (
-          <FileDropzone onFileSelect={onFileSelect} />
+          <div className="space-y-4">
+            <FileDropzone onFileSelect={onFileSelect} />
+            
+            {historyManager.history.length > 0 && (
+              <div className="space-y-2">
+                <div className="text-xs font-medium text-slate-500 uppercase tracking-wider">Recent Uploads</div>
+                <div className="flex gap-2 overflow-x-auto pb-2 snap-x">
+                  {historyManager.history.map((item) => (
+                    <button
+                      key={item.id}
+                      onClick={() => {
+                        historyManager.loadHistoryItem(item).then(onFileSelect);
+                      }}
+                      className="flex-shrink-0 relative w-16 h-16 rounded-md border border-slate-200 dark:border-slate-800 overflow-hidden hover:border-orange-500 transition-colors snap-start"
+                      title={item.name}
+                    >
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={item.dataUrl} alt={item.name} className="w-full h-full object-cover" />
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
         ) : (
           <div className="flex items-center justify-between p-4 border rounded-lg bg-slate-50 dark:bg-slate-900">
             <div className="flex items-center space-x-3">
