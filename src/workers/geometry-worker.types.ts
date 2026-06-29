@@ -7,6 +7,7 @@ export type GeometryWorkerRequest =
       readonly type: "generate-stamp";
       readonly svg: string;
       readonly polygons: readonly (readonly (readonly [number, number])[])[][]; // Array of shapes, each shape is an array of contours (first is outer, rest are holes)
+      readonly svgBounds: { width: number; height: number; minX: number; minY: number };
       readonly configuration: StampConfiguration;
     }
   | {

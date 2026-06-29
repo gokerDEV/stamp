@@ -99,12 +99,19 @@ export function useStampGenerator() {
       setResult(null);
 
       try {
+        const svgElement = parseSvg(svgContent);
+        if (!svgElement) {
+          throw new Error("Invalid SVG content");
+        }
+        
+        const svgBounds = calculateSvgBounds(svgElement);
         const polygons = extractPolygonsFromSvg(svgContent);
 
         const request: GeometryWorkerRequest = {
           type: "generate-stamp",
           svg: svgContent,
           polygons,
+          svgBounds,
           configuration: config,
         };
 

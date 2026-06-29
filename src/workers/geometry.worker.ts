@@ -24,6 +24,7 @@ self.onmessage = async (e: MessageEvent<GeometryWorkerRequest>) => {
         m,
         request.polygons,
         request.configuration,
+        request.svgBounds,
       );
       const connector =
         request.configuration.type === "stamp"

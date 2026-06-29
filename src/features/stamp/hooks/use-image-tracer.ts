@@ -64,6 +64,16 @@ export function useImageTracer() {
 
         if (!isActive) return;
 
+        // We need original image dimensions to preserve padding
+        const img = new Image();
+        img.src = dataUrl;
+        await new Promise((resolve, reject) => {
+          img.onload = resolve;
+          img.onerror = reject;
+        });
+        const w = img.naturalWidth;
+        const h = img.naturalHeight;
+
         // Run tracing
         const options: TraceDataUrlOptions = {
           threshold: state.threshold,
@@ -79,13 +89,9 @@ export function useImageTracer() {
         const paths = traceDataUrl(dataUrl, options);
         let svg = getSVG(paths, 1);
 
-        // potrace-ts doesn't add viewBox, which breaks responsive scaling
-        const match = svg.match(/width="(\d+)" height="(\d+)"/);
-        if (match) {
-          const w = match[1];
-          const h = match[2];
-          svg = svg.replace('<svg ', `<svg viewBox="0 0 ${w} ${h}" `);
-        }
+        // potrace-ts outputs SVG width/height based on path bounding box, not the image!
+        // We replace it with the actual image dimensions to preserve white space/padding.
+        svg = svg.replace(/<svg[^>]*>/, `<svg viewBox="0 0 ${w} ${h}" xmlns="http://www.w3.org/2000/svg">`);
 
         if (isActive) {
           setState((prev) => ({
