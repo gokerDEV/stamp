@@ -1,11 +1,11 @@
 // src/workers/geometry.worker.ts
-import { getManifold } from "@/geometry/adapters/manifold-adapter";
-import { exportStl } from "@/geometry/export/export-stl";
-import { combineStampSolids } from "@/geometry/solids/combine-stamp-solids";
-import { createHandleConnector } from "@/geometry/solids/create-handle-connector";
-import { createStampBase } from "@/geometry/solids/create-stamp-base";
-import { createSvgRelief } from "@/geometry/solids/create-svg-relief";
-import { validateManifold } from "@/geometry/validation/validate-manifold";
+import { getManifold } from "../geometry/adapters/manifold-adapter";
+import { exportStl } from "../geometry/export/export-stl";
+import { combineStampSolids } from "../geometry/solids/combine-stamp-solids";
+import { createHandleConnector } from "../geometry/solids/create-handle-connector";
+import { createStampBase } from "../geometry/solids/create-stamp-base";
+import { createSvgRelief } from "../geometry/solids/create-svg-relief";
+import { validateManifold } from "../geometry/validation/validate-manifold";
 import type {
   GeometryWorkerRequest,
   GeometryWorkerResponse,

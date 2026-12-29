@@ -1,6 +1,6 @@
 // src/geometry/validation/validate-manifold.ts
 
-import type { GeometryValidationIssue } from "@/features/stamp/models/stamp-validation";
+import type { GeometryValidationIssue } from "../../features/stamp/models/stamp-validation";
 import type { ManifoldModule, ManifoldT } from "../adapters/manifold-adapter";
 
 export function validateManifold(

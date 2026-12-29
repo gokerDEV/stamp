@@ -1,6 +1,6 @@
 // src/workers/geometry-worker.types.ts
-import type { StampConfiguration } from "@/features/stamp/models/stamp-configuration";
-import type { GeometryValidationIssue } from "@/features/stamp/models/stamp-validation";
+import type { StampConfiguration } from "../features/stamp/models/stamp-configuration";
+import type { GeometryValidationIssue } from "../features/stamp/models/stamp-validation";
 
 export type GeometryWorkerRequest =
   | {

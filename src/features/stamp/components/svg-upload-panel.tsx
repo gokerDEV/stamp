@@ -2,18 +2,18 @@
 
 import { AlertCircle, CheckCircle2, Settings2 } from "lucide-react";
 import React from "react";
-import { FileDropzone } from "@/components/common/file-dropzone";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { FileDropzone } from "../../../components/common/file-dropzone";
+import { Alert, AlertDescription, AlertTitle } from "../../../components/ui/alert";
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@/components/ui/card";
-import { Slider } from "@/components/ui/slider";
-import { Switch } from "@/components/ui/switch";
-import { Label } from "@/components/ui/label";
+} from "../../../components/ui/card";
+import { Slider } from "../../../components/ui/slider";
+import { Switch } from "../../../components/ui/switch";
+import { Label } from "../../../components/ui/label";
 import type { GeometryValidationIssue } from "../models/stamp-validation";
 import type { useImageTracer } from "../hooks/use-image-tracer";
 
@@ -26,11 +26,8 @@ interface SvgUploadPanelProps {
   generationState: "idle" | "parsing" | "generating" | "success" | "error";
   tracer: ReturnType<typeof useImageTracer>;
   historyManager: ReturnType<typeof useUploadHistory>;
+  assetBasePath?: string;
 }
-
-const EXAMPLES = [
-  { id: "example-1", name: "example.png", url: "/example.png" },
-];
 
 export function SvgUploadPanel({
   onFileSelect,
@@ -39,7 +36,12 @@ export function SvgUploadPanel({
   generationState,
   tracer,
   historyManager,
+  assetBasePath = "",
 }: SvgUploadPanelProps) {
+  const base = assetBasePath.replace(/\/+$/, "");
+  const EXAMPLES = [
+    { id: "example-1", name: "example.png", url: `${base}/example.png` },
+  ];
   const hasErrors = validationIssues.some((i) => i.severity === "error");
 
   const handleLoadExample = async (example: typeof EXAMPLES[0]) => {

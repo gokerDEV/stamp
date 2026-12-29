@@ -1,16 +1,16 @@
 "use client";
 
 import React from "react";
-import { Button } from "@/components/ui/button";
+import { Button } from "../../../components/ui/button";
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@/components/ui/card";
-import { Progress } from "@/components/ui/progress";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+} from "../../../components/ui/card";
+import { Progress } from "../../../components/ui/progress";
+import { Tabs, TabsList, TabsTrigger } from "../../../components/ui/tabs";
 import { STAMP_DIMENSIONS } from "../constants/stamp-constants";
 import { useStampGenerator } from "../hooks/use-stamp-generator";
 import { useImageTracer } from "../hooks/use-image-tracer";
@@ -20,7 +20,13 @@ import { SvgUploadPanel } from "./svg-upload-panel";
 
 import { useUploadHistory } from "../hooks/use-upload-history";
 
-export function StampEditor() {
+export interface StampEditorProps {
+  /** Base URL prefix for `/example.png` and `/stamp-handle.stl` assets. */
+  assetBasePath?: string;
+}
+
+export function StampEditor({ assetBasePath = "" }: StampEditorProps = {}) {
+  const normalizedAssetBase = assetBasePath.replace(/\/+$/, "");
   const [mode, setMode] = React.useState<"stamp" | "mold">("stamp");
   const [size, setSize] = React.useState<number>(50);
   const generator = useStampGenerator();
@@ -101,6 +107,7 @@ export function StampEditor() {
           generationState={generationState}
           tracer={tracer}
           historyManager={historyManager}
+          assetBasePath={normalizedAssetBase}
         />
 
         <Card>
@@ -183,7 +190,10 @@ export function StampEditor() {
                       variant="outline"
                       className="flex-1"
                       onClick={() =>
-                        downloadStaticStl("/stamp-handle.stl", "stamp-handle.stl")
+                        downloadStaticStl(
+                          `${normalizedAssetBase}/stamp-handle.stl`,
+                          "stamp-handle.stl",
+                        )
                       }
                     >
                       Download Handle

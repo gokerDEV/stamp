@@ -1,5 +1,5 @@
 // src/geometry/solids/create-svg-relief.ts
-import type { StampConfiguration } from "@/features/stamp/models/stamp-configuration";
+import type { StampConfiguration } from "../../features/stamp/models/stamp-configuration";
 import type { ManifoldModule, ManifoldT } from "../adapters/manifold-adapter";
 
 export function createSvgRelief(

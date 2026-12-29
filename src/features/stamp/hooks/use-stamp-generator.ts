@@ -1,11 +1,11 @@
 // src/features/stamp/hooks/use-stamp-generator.ts
 import { useCallback, useEffect, useRef, useState } from "react";
-import { calculateSvgBounds } from "@/geometry/svg/calculate-svg-bounds";
-import { extractPolygonsFromSvg, parseSvg } from "@/geometry/svg/parse-svg";
+import { calculateSvgBounds } from "../../../geometry/svg/calculate-svg-bounds";
+import { extractPolygonsFromSvg, parseSvg } from "../../../geometry/svg/parse-svg";
 import type {
   GeometryWorkerRequest,
   GeometryWorkerResponse,
-} from "@/workers/geometry-worker.types";
+} from "../../../workers/geometry-worker.types";
 import type { StampConfiguration } from "../models/stamp-configuration";
 import type { StampGenerationResult } from "../models/stamp-generation-state";
 import type { GeometryValidationIssue } from "../models/stamp-validation";
@@ -25,7 +25,7 @@ export function useStampGenerator() {
   useEffect(() => {
     // Initialize worker
     workerRef.current = new Worker(
-      new URL("@/workers/geometry.worker.ts", import.meta.url),
+      new URL("../../../workers/geometry.worker.ts", import.meta.url),
     );
     return () => {
       workerRef.current?.terminate();

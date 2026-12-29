@@ -1,5 +1,5 @@
 // src/geometry/svg/calculate-svg-bounds.ts
-import type { SvgBounds } from "@/types/svg";
+import type { SvgBounds } from "../../types/svg";
 
 export function calculateSvgBounds(svgElement: SVGElement): SvgBounds {
   // If the element is attached to the DOM, getBBox works.
