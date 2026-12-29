@@ -35,7 +35,7 @@ export function extractPolygonsFromSvg(
       }
     } else {
       // Fallback for paths without explicit subPaths but still renderable
-      const shapes = path.toShapes(true);
+      const shapes = SVGLoader.createShapes(path);
       for (const shape of shapes) {
         const points = shape.getPoints();
         if (points.length > 2) {
