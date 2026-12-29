@@ -3,22 +3,29 @@
 </a>
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-111113.svg)](./LICENSE)
-[![3D Engine: Manifold 3D](https://img.shields.io/badge/engine-Manifold%203D-111113.svg)](#)
+[![Engine: Manifold 3D](https://img.shields.io/badge/engine-Manifold%203D-111113.svg)](#package-surfaces)
+[![AI Entry: llms.txt](https://img.shields.io/badge/AI-llms.txt-111113.svg)](./llms.txt)
 [![MCP Ready](https://img.shields.io/badge/MCP-stdio%20%2B%20HTTP-111113.svg)](#mcp-server)
 
 # stamp
 
-Browser-based **3D printable stamp & mold generator** powered by **Potrace**, **Manifold 3D**, and **React Three Fiber** — structured with an isolated geometry engine, an **MCP server** for AI-assisted 3D generation, and an embeddable studio module for **[goker.art](https://goker.art)**.
+Headless **Manifold 3D** printable stamp & mold geometry engine, **MCP server**, and reusable **React / shadcn / Tailwind + Three.js** studio components.
+
+> **Looking for the live hosted studio?** Use it directly at **[goker.art/stamp](https://goker.art/stamp)**.
+> This repository intentionally ships **no standalone web app runner** — it is a clean, isolated geometry library, MCP server, and embeddable component package for host applications.
 
 ---
 
-## Isolated Architecture (3 Reusable Surfaces)
+## Package Surfaces
 
 | Entrypoint | Purpose | Runtime |
 | :--- | :--- | :--- |
-| `@goker/stamp/core` (`src/core/index.ts`) | Manifold 3D CSG solids, validation & binary STL export pipeline | Browser Worker / Bun / Node |
+| `@goker/stamp/core` (`src/core/index.ts`) | Headless Manifold 3D CSG solids, printability validator & binary STL export | Browser Worker / Bun / Node |
 | `@goker/stamp/mcp` (`mcp/server.ts`) | JSON-RPC 2.0 MCP server (`stdio` + `handleMcpRequest`) | Bun / Next.js API |
-| `@goker/stamp/embed` (`src/embed/index.ts`) | Embeddable React Three Fiber studio & quota host contract for `goker.art` | React 19 / Next.js 16 |
+| `@goker/stamp/embed` (`src/embed/index.ts`) | Reusable React Three Fiber + shadcn/Tailwind `<StampEditor />` + host quota contract | React 19 / Tailwind 4 |
+
+- Compact AI entry point & 3D printability spec: [`llms.txt`](./llms.txt)
+- Static printable handle asset: [`assets/stamp-handle.stl`](./assets/stamp-handle.stl)
 
 ---
 
@@ -28,30 +35,24 @@ Browser-based **3D printable stamp & mold generator** powered by **Potrace**, **
 bun run mcp
 ```
 
-Exposed MCP capabilities:
-- **Resource:** `stamp://spec` — millimeter tolerances, relief depth, and printability rules
-- **Tool:** `get_stamp_spec` — returns default `StampConfiguration` and design guidelines
-- **Tool:** `validate_stamp_config({ configuration, svg? })` — verifies printable dimensions & SVG viewBox sanity
-- **Tool:** `generate_stamp_stl({ polygons, svgBounds, configuration? })` — generates watertight binary STL via Manifold 3D
+- **Resource:** `stamp://spec`
+- **Tools:** `get_stamp_spec`, `validate_stamp_config`, `generate_stamp_stl`
 
----
+## Embedding in a React / shadcn / Tailwind App
 
-## Features
+```tsx
+import { StampEditor } from "@goker/stamp/embed";
 
-- Raster image tracing (Potrace) or direct SVG upload
-- Stamp mode (raised mirrored relief) & Mold mode (recessed cavity)
-- Live WebGL 3D preview via React Three Fiber + Three.js
-- Off-main-thread geometry generation in Web Workers (`src/workers/geometry.worker.ts`)
-- Watertight manifold validation & binary `.stl` download
+export function StampPage() {
+  return <StampEditor />;
+}
+```
 
-## Development
+## Verification
 
 ```bash
 bun install
-bun dev            # http://localhost:3000
-bun run test       # MCP & config validation tests
-bun run typecheck
-bun run build
+bun run verify   # Typecheck + MCP & printability validation tests
 ```
 
 ---
