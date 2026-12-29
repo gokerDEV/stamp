@@ -98,7 +98,7 @@ export function StampEditor({ assetBasePath = "" }: StampEditorProps = {}) {
     svgContent && !hasErrors && !isGenerating;
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 gap-6 w-full max-w-6xl mx-auto p-4 md:p-6">
+    <div className="grid w-full grid-cols-1 gap-6 md:grid-cols-2">
       <div className="space-y-6">
         <SvgUploadPanel
           onFileSelect={handleFileSelect}
@@ -129,7 +129,9 @@ export function StampEditor({ assetBasePath = "" }: StampEditorProps = {}) {
 
             <div className="flex flex-col space-y-4">
               <div className="space-y-2">
-                <label className="text-xs font-medium text-slate-500 uppercase tracking-wider">Size</label>
+                <label className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                  Size
+                </label>
                 <Tabs
                   defaultValue="50"
                   value={size.toString()}
@@ -145,7 +147,9 @@ export function StampEditor({ assetBasePath = "" }: StampEditorProps = {}) {
               </div>
 
               <div className="space-y-2">
-                <label className="text-xs font-medium text-slate-500 uppercase tracking-wider">Mode</label>
+                <label className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                  Mode
+                </label>
                 <Tabs
                   defaultValue="stamp"
                   value={mode}
@@ -224,7 +228,7 @@ export function StampEditor({ assetBasePath = "" }: StampEditorProps = {}) {
               3D preview of the generated stamp.
             </CardDescription>
           </CardHeader>
-          <CardContent className="flex-1 p-0 flex items-center justify-center bg-slate-100 dark:bg-slate-900 rounded-b-xl border-t overflow-hidden">
+          <CardContent className="flex flex-1 items-center justify-center overflow-hidden rounded-b-xl border-t bg-muted/30 p-0">
             <StampPreviewCanvas
               stlBuffer={result?.success ? result.stl : null}
               state={generationState}

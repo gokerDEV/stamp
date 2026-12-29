@@ -91,25 +91,25 @@ export function FileDropzone({
         onDragLeave={handleDragLeave}
         onDrop={handleDrop}
         className={cn(
-          "flex flex-col items-center justify-center w-full h-48 border-2 border-dashed rounded-lg cursor-pointer bg-slate-50 hover:bg-slate-100 transition-colors dark:bg-slate-900 dark:hover:bg-slate-800",
+          "flex h-48 w-full cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed bg-muted/30 transition-colors hover:bg-muted/50",
           isDragging
-            ? "border-primary bg-primary/5 dark:bg-primary/5"
-            : "border-slate-300 dark:border-slate-700",
+            ? "border-primary bg-primary/5"
+            : "border-border",
           error && "border-destructive/50 bg-destructive/5",
         )}
       >
-        <div className="flex flex-col items-center justify-center pt-5 pb-6 text-center px-4">
+        <div className="flex flex-col items-center justify-center px-4 pt-5 pb-6 text-center">
           <UploadCloud
             className={cn(
-              "w-10 h-10 mb-3",
-              error ? "text-destructive" : "text-slate-400",
+              "mb-3 h-10 w-10",
+              error ? "text-destructive" : "text-muted-foreground",
             )}
           />
-          <p className="mb-2 text-sm text-slate-500 dark:text-slate-400">
-            <span className="font-semibold">Click to upload</span> or drag and
-            drop
+          <p className="mb-2 text-sm text-muted-foreground">
+            <span className="font-semibold text-foreground">Click to upload</span>{" "}
+            or drag and drop
           </p>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
+          <p className="text-xs text-muted-foreground">
             SVG, PNG, or JPG (MAX. {maxSizeMB}MB)
           </p>
           {error && (

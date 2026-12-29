@@ -73,17 +73,24 @@ export function SvgUploadPanel({
             
             {EXAMPLES.length > 0 && (
               <div className="space-y-2">
-                <div className="text-xs font-medium text-slate-500 uppercase tracking-wider">Examples</div>
+                <div className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                  Examples
+                </div>
                 <div className="flex gap-2 overflow-x-auto pb-2 snap-x">
                   {EXAMPLES.map((item) => (
                     <button
                       key={item.id}
+                      type="button"
                       onClick={() => handleLoadExample(item)}
-                      className="flex-shrink-0 relative w-16 h-16 rounded-md border border-slate-200 dark:border-slate-800 overflow-hidden hover:border-orange-500 transition-colors snap-start"
+                      className="relative h-16 w-16 shrink-0 snap-start overflow-hidden rounded-lg border border-border bg-white transition-colors hover:border-primary"
                       title={item.name}
                     >
                       {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={item.url} alt={item.name} className="w-full h-full object-cover" />
+                      <img
+                        src={item.url}
+                        alt={item.name}
+                        className="h-full w-full object-contain p-1"
+                      />
                     </button>
                   ))}
                 </div>
@@ -92,19 +99,26 @@ export function SvgUploadPanel({
 
             {historyManager.history.length > 0 && (
               <div className="space-y-2">
-                <div className="text-xs font-medium text-slate-500 uppercase tracking-wider">Recent Uploads</div>
+                <div className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                  Recent Uploads
+                </div>
                 <div className="flex gap-2 overflow-x-auto pb-2 snap-x">
                   {historyManager.history.map((item) => (
                     <button
                       key={item.id}
+                      type="button"
                       onClick={() => {
                         historyManager.loadHistoryItem(item).then(onFileSelect);
                       }}
-                      className="flex-shrink-0 relative w-16 h-16 rounded-md border border-slate-200 dark:border-slate-800 overflow-hidden hover:border-orange-500 transition-colors snap-start"
+                      className="relative h-16 w-16 shrink-0 snap-start overflow-hidden rounded-lg border border-border bg-white transition-colors hover:border-primary"
                       title={item.name}
                     >
                       {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={item.dataUrl} alt={item.name} className="w-full h-full object-cover" />
+                      <img
+                        src={item.dataUrl}
+                        alt={item.name}
+                        className="h-full w-full object-contain p-1"
+                      />
                     </button>
                   ))}
                 </div>
@@ -112,16 +126,17 @@ export function SvgUploadPanel({
             )}
           </div>
         ) : (
-          <div className="flex items-center justify-between p-4 border rounded-lg bg-slate-50 dark:bg-slate-900">
+          <div className="flex items-center justify-between rounded-xl border border-border bg-muted/40 p-3.5">
             <div className="flex items-center space-x-3">
-              <CheckCircle2 className="w-5 h-5 text-green-500" />
-              <span className="font-medium text-sm truncate max-w-[200px]">
+              <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-500" />
+              <span className="max-w-[220px] truncate text-sm font-medium text-foreground">
                 {svgFileName}
               </span>
             </div>
             <button
-              onClick={() => onFileSelect(new File([], ""))} // Hacky reset, actual reset handled in parent
-              className="text-xs text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 underline"
+              type="button"
+              onClick={() => onFileSelect(new File([], ""))}
+              className="text-xs font-medium text-muted-foreground underline underline-offset-4 transition-colors hover:text-foreground"
             >
               Change file
             </button>
@@ -129,17 +144,21 @@ export function SvgUploadPanel({
         )}
 
         {tracer.file && (
-          <div className="mt-4 p-4 border rounded-lg bg-slate-50 dark:bg-slate-900 space-y-4">
-            <div className="flex items-center gap-2 text-sm font-medium text-slate-700 dark:text-slate-300">
-              <Settings2 className="w-4 h-4" />
+          <div className="mt-4 space-y-4 rounded-xl border border-border bg-muted/30 p-4">
+            <div className="flex items-center gap-2 text-sm font-medium text-foreground">
+              <Settings2 className="h-4 w-4 text-primary" />
               Image Trace Settings
             </div>
-            
+
             <div className="space-y-3">
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between">
-                  <Label className="text-xs text-slate-500">Threshold</Label>
-                  <span className="text-xs text-slate-500">{tracer.threshold === -1 ? "Auto" : tracer.threshold}</span>
+                  <Label className="text-xs text-muted-foreground">
+                    Threshold
+                  </Label>
+                  <span className="font-mono text-xs text-muted-foreground">
+                    {tracer.threshold === -1 ? "Auto" : tracer.threshold}
+                  </span>
                 </div>
                 <Slider
                   value={[tracer.threshold]}
@@ -152,7 +171,12 @@ export function SvgUploadPanel({
               </div>
 
               <div className="flex items-center justify-between">
-                <Label htmlFor="invert-trace" className="text-xs text-slate-500">Invert Colors</Label>
+                <Label
+                  htmlFor="invert-trace"
+                  className="text-xs text-muted-foreground"
+                >
+                  Invert Colors
+                </Label>
                 <Switch
                   id="invert-trace"
                   checked={tracer.invert}
@@ -163,14 +187,16 @@ export function SvgUploadPanel({
             </div>
 
             {tracer.isProcessing && (
-              <div className="text-xs text-slate-500 animate-pulse">Tracing image...</div>
+              <div className="animate-pulse text-xs text-muted-foreground">
+                Tracing image...
+              </div>
             )}
-            
+
             {!tracer.isProcessing && tracer.svgString && (
-              <div className="mt-4 border rounded overflow-hidden bg-white dark:bg-slate-950 p-2 max-h-[150px] flex items-center justify-center">
-                <div 
-                  className="w-full h-full [&>svg]:w-full [&>svg]:h-full [&>svg]:max-h-[130px] [&>svg]:object-contain" 
-                  dangerouslySetInnerHTML={{ __html: tracer.svgString }} 
+              <div className="mt-4 flex max-h-[170px] items-center justify-center overflow-hidden rounded-lg border border-border bg-white p-3 text-black">
+                <div
+                  className="h-full w-full [&>svg]:max-h-[140px] [&>svg]:w-full [&>svg]:object-contain"
+                  dangerouslySetInnerHTML={{ __html: tracer.svgString }}
                 />
               </div>
             )}
