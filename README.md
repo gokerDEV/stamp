@@ -1,36 +1,66 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+<a href="https://goker.dev">
+  <img align="right" src="https://raw.githubusercontent.com/gokerDEV/stamp/main/assets/logo-animation.svg" width="44" alt="goker" />
+</a>
 
-## Getting Started
+[![License: MIT](https://img.shields.io/badge/license-MIT-111113.svg)](./LICENSE)
+[![3D Engine: Manifold 3D](https://img.shields.io/badge/engine-Manifold%203D-111113.svg)](#)
+[![MCP Ready](https://img.shields.io/badge/MCP-stdio%20%2B%20HTTP-111113.svg)](#mcp-server)
 
-First, run the development server:
+# stamp
+
+Browser-based **3D printable stamp & mold generator** powered by **Potrace**, **Manifold 3D**, and **React Three Fiber** — structured with an isolated geometry engine, an **MCP server** for AI-assisted 3D generation, and an embeddable studio module for **[goker.art](https://goker.art)**.
+
+---
+
+## Isolated Architecture (3 Reusable Surfaces)
+
+| Entrypoint | Purpose | Runtime |
+| :--- | :--- | :--- |
+| `@goker/stamp/core` (`src/core/index.ts`) | Manifold 3D CSG solids, validation & binary STL export pipeline | Browser Worker / Bun / Node |
+| `@goker/stamp/mcp` (`mcp/server.ts`) | JSON-RPC 2.0 MCP server (`stdio` + `handleMcpRequest`) | Bun / Next.js API |
+| `@goker/stamp/embed` (`src/embed/index.ts`) | Embeddable React Three Fiber studio & quota host contract for `goker.art` | React 19 / Next.js 16 |
+
+---
+
+## MCP Server
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+bun run mcp
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Exposed MCP capabilities:
+- **Resource:** `stamp://spec` — millimeter tolerances, relief depth, and printability rules
+- **Tool:** `get_stamp_spec` — returns default `StampConfiguration` and design guidelines
+- **Tool:** `validate_stamp_config({ configuration, svg? })` — verifies printable dimensions & SVG viewBox sanity
+- **Tool:** `generate_stamp_stl({ polygons, svgBounds, configuration? })` — generates watertight binary STL via Manifold 3D
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+---
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Features
 
-## Learn More
+- Raster image tracing (Potrace) or direct SVG upload
+- Stamp mode (raised mirrored relief) & Mold mode (recessed cavity)
+- Live WebGL 3D preview via React Three Fiber + Three.js
+- Off-main-thread geometry generation in Web Workers (`src/workers/geometry.worker.ts`)
+- Watertight manifold validation & binary `.stl` download
 
-To learn more about Next.js, take a look at the following resources:
+## Development
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```bash
+bun install
+bun dev            # http://localhost:3000
+bun run test       # MCP & config validation tests
+bun run typecheck
+bun run build
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+---
 
-## Deploy on Vercel
+If you love free and open source software, [support me on GitHub](https://github.com/sponsors/gokerDEV).
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+---
+<p>
+  <a href="https://goker.dev">
+    <img src="https://raw.githubusercontent.com/gokerDEV/stamp/main/assets/logo.svg" height="28" alt="goker" align="right" />
+  </a>
+</p>
